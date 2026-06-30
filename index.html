@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transferring a Client Store — Shopify Partner Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      background: #f6f6f7;
+      padding: 0 16px 60px;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      background: #1a1a1a;
+      color: #fff;
+      padding: 14px 0;
+      margin: 0 -16px 0;
+    }
+    .site-header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .shopify-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .shopify-logo svg { width: 24px; height: 24px; }
+
+    /* ── Hero ── */
+    .hero {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 0 8px;
+    }
+    .badge {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #1a1a1a;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      color: #4a4a4a;
+      font-size: 15px;
+      margin-bottom: 0;
+    }
+    .hero-divider {
+      max-width: 720px;
+      margin: 24px auto 0;
+      border: none;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    /* ── Content ── */
+    .content {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* ── Section ── */
+    .section {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 28px 28px 24px;
+      margin-top: 20px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #008060;
+      margin-bottom: 14px;
+    }
+    .section h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+    }
+
+    /* ── Checklist ── */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: #1a1a1a;
+    }
+    .checklist li::before {
+      content: '';
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border: 2px solid #d0d0d0;
+      border-radius: 4px;
+    }
+
+    /* ── Steps ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      gap: 14px;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 34px;
+      bottom: -10px;
+      width: 2px;
+      background: #e0e0e0;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #008060;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      position: relative;
+      z-index: 1;
+    }
+    .step-body {
+      padding: 4px 0 20px;
+      flex: 1;
+    }
+    .step:last-child .step-body { padding-bottom: 4px; }
+    .step-body p { font-size: 14px; color: #1a1a1a; }
+    .step-body strong { font-weight: 600; }
+    .step-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    /* ── Callouts ── */
+    .callout {
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .callout-warning {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+    }
+    .callout-info {
+      background: #d1fae5;
+      border-left: 4px solid #008060;
+    }
+    .callout-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .callout-content { flex: 1; }
+    .callout-content strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1a1a1a;
+    }
+    .callout-content p, .callout-content li {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.6;
+    }
+    .callout-content ol, .callout-content ul {
+      padding-left: 16px;
+      margin-top: 6px;
+    }
+    .callout-content li { margin-bottom: 3px; }
+
+    /* ── Ticket box ── */
+    .ticket-box {
+      background: #f6f6f7;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+    .ticket-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+    .ticket-info {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .ticket-info li {
+      font-size: 13px;
+      color: #374151;
+      display: flex;
+      gap: 6px;
+    }
+    .ticket-info li::before { content: '→'; color: #008060; }
+    .ticket-text {
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.65;
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    .ticket-text span { font-style: normal; color: #008060; font-weight: 600; }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #008060;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: #005c45; }
+    .copy-btn.copied { background: #065f46; }
+    .copy-msg {
+      display: inline-block;
+      margin-left: 10px;
+      font-size: 12px;
+      color: #008060;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .copy-msg.show { opacity: 1; }
+
+    /* ── FAQ table ── */
+    .faq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .faq-table thead th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #f6f6f7;
+      color: #4a4a4a;
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    .faq-table tbody tr:not(:last-child) td {
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .faq-table td {
+      padding: 10px 12px;
+      vertical-align: top;
+      color: #374151;
+      line-height: 1.55;
+    }
+    .faq-table td:first-child { font-weight: 500; color: #1a1a1a; width: 42%; }
+
+    /* ── Footer ── */
+    .footer {
+      max-width: 720px;
+      margin: 32px auto 0;
+      font-size: 12px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .footer a { color: #008060; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 560px) {
+      .section { padding: 20px 16px; }
+      .hero h1 { font-size: 22px; }
+      .faq-table td:first-child { width: 38%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="shopify-logo" href="https://shopify.dev/docs/apps/build/dev-dashboard/stores/client-transfer-stores" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15.337 3.335C15.265 3.128 15.065 3 14.845 3c-.02 0-.04.001-.06.003l-.72.072a6.46 6.46 0 0 0-.43-1.053C13.3 1.445 12.703 1 12 1c-.047 0-.095.002-.142.007-.02-.027-.042-.054-.064-.079C11.47.534 10.99.337 10.47.337c-1.328 0-1.984 1.656-2.186 2.493l-1.337.413a.5.5 0 0 0-.347.476V21a.5.5 0 0 0 .5.5h9.8a.5.5 0 0 0 .5-.5V3.796a.5.5 0 0 0-.063-.461z" fill="#95BF47"/>
+          <path d="M15.337 3.335l-.072-.022-.72.072a6.46 6.46 0 0 0-.43-1.053C13.3 1.445 12.703 1 12 1c-.047 0-.095.002-.142.007C11.47.534 10.99.337 10.47.337c-1.328 0-1.984 1.656-2.186 2.493l-1.337.413V21.5h9.8l.09-18.165z" fill="#5E8E3E"/>
+          <path d="M12 1c-.703 0-1.3.445-1.615 1.032a4.15 4.15 0 0 0-.385 1.78l3.79-.478A3.14 3.14 0 0 0 12 1z" fill="#fff"/>
+        </svg>
+        Partner Guide
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badge">Store Transfer</div>
+    <h1>Transferring a Client Store — What Partners Need to Know</h1>
+    <p>A quick reference for the Dev Dashboard transfer process and how to avoid the most common issues, including frozen stores.</p>
+  </div>
+  <hr class="hero-divider">
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Section 1: Before you start -->
+    <div class="section">
+      <div class="section-title">Step 0</div>
+      <h2>Before You Start</h2>
+      <ul class="checklist">
+        <li>The client's email address is <strong>not</strong> already in your Partner org</li>
+        <li>The client has access to the inbox where they'll receive the transfer invitation</li>
+        <li>If the client's end plan is <strong>Shopify Plus</strong>, coordinate with the AE / deal desk <em>before</em> initiating the transfer (see Plus section below)</li>
+        <li>Billing currency matches the client's currency — set this before transferring</li>
+        <li>POS is configured if the client needs it (POS Pro becomes a per-location charge once on a paid plan)</li>
+        <li><strong>Financial products are deactivated</strong> — Shopify Payments (test mode), Balance, and Capital must be removed before the Transfer button becomes available. Go to Settings → Payments → Manage → Remove Shopify Payments.</li>
+      </ul>
+    </div>
+
+    <!-- Section 2: Steps -->
+    <div class="section">
+      <div class="section-title">Process</div>
+      <h2>Step-by-Step: The Correct Transfer Flow</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body"><p>Go to <strong>Dev Dashboard → Stores → Client transfer</strong> tab</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body"><p>Find the store → click the <strong>⋯ menu</strong> → select <strong>Transfer store</strong></p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <p>Enter the client's email address → confirm</p>
+            <span class="step-note">⏱ Invitation expires after 7 days if not accepted</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body"><p>Client opens the email → clicks <strong>Accept invite</strong></p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body"><p>Client logs in or creates a Shopify account using that email</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <p><strong>Client must complete Pick-a-Plan immediately.</strong></p>
+            <div class="callout callout-warning" style="margin-top:10px;">
+              <div class="callout-icon">⚠️</div>
+              <div class="callout-content">
+                <p>If the client closes the tab or navigates away before selecting a plan, the store will enter a <strong>Frozen</strong> state. See the recovery section below if this happens.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-body"><p>Client selects <strong>Core or Advanced</strong> — see the Plus section below if the end plan is Plus</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">8</div>
+          <div class="step-body">
+            <p>Transfer complete. The store is now live under the client's account.</p>
+            <div class="callout callout-info" style="margin-top:10px;">
+              <div class="callout-icon">💡</div>
+              <div class="callout-content">
+                <strong>Collaborator access is not automatic after transfer</strong>
+                <p>Once transferred, the store leaves your Partner org. You'll need to <strong>request collaborator access</strong> from the merchant — they can grant you access to specific areas without it counting against their staff account limit.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Plus -->
+    <div class="section">
+      <div class="section-title">Important</div>
+      <h2>Shopify Plus Clients</h2>
+      <div class="callout callout-warning">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-content">
+          <strong>Plus is not selectable in the post-transfer plan picker</strong>
+          <p>This is expected behavior, not a bug. The "contact Sales" message is intentional.</p>
+        </div>
+      </div>
+      <p style="font-size:14px; margin: 16px 0 10px;"><strong>If the client's end plan is Plus:</strong></p>
+      <ol style="padding-left:20px; font-size:14px; color:#374151; display:flex; flex-direction:column; gap:8px;">
+        <li>Have the client select <strong>Core or Advanced</strong> to complete the transfer and activate the store</li>
+        <li>Coordinate with the AE / deal desk to flip the store to Plus via the Plus contract and onboarding path</li>
+        <li>The Core/Advanced plan cost can be refunded — flag this to Biz Ops when coordinating</li>
+      </ol>
+      <div class="callout callout-info" style="margin-top:16px;">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <strong>Building for a Plus merchant?</strong>
+          <p>Enable Shopify Plus at <em>store creation time</em> (Dev Dashboard → Create store → Enable Shopify Plus) so the store mirrors Plus features during the build phase. This doesn't affect the post-transfer plan picker.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Frozen -->
+    <div class="section">
+      <div class="section-title">Recovery</div>
+      <h2>If the Store Is Frozen</h2>
+      <p style="font-size:14px; color:#4a4a4a; margin-bottom:16px;"><strong>Why it happens:</strong> The client accepted the invitation but didn't complete plan selection. The store exits the partner org with no active plan and immediately freezes.</p>
+
+      <div class="ticket-box">
+        <div class="ticket-label">What to collect before opening the ticket</div>
+        <ul class="ticket-info">
+          <li>Store URL and internal shop ID</li>
+          <li>Client email address used to accept the transfer</li>
+          <li>Intended end-state plan (e.g., Shopify Plus)</li>
+          <li>Merchant Account Owner — must be reachable to authorize on both the billing store and the frozen store</li>
+        </ul>
+
+        <div class="ticket-label">Suggested ticket text</div>
+        <div class="ticket-text" id="ticket-text">
+          "A development store was transferred to a client, but no plan was selected during acceptance. The store is now in a Frozen state. Please unfreeze the store and add a trial so it can be moved to <span>[intended plan]</span>. Store ID: <span>[X]</span>. Client email: <span>[Y]</span>."
+        </div>
+        <button class="copy-btn" onclick="copyTicket(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy ticket text
+        </button>
+        <span class="copy-msg" id="copy-msg">✓ Copied!</span>
+      </div>
+
+      <div class="callout callout-warning" style="margin-top:16px;">
+        <div class="callout-icon">🚫</div>
+        <div class="callout-content">
+          <strong>What NOT to do</strong>
+          <ul>
+            <li>Do <strong>not</strong> switch the store back to a dev plan to "reset" the situation — it breaks ownership records and requires manual engineering fixes.</li>
+            <li>Do <strong>not</strong> use "Change store ownership" from the Shopify admin or "Reassign Owner in Partner Internal" — these bypass the correct transfer flow and create the same ownership record issues.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p style="font-size:13px; color:#6b7280; margin-top:14px;">
+        Submit via <strong>Shopify Partner Support</strong>. If you're a Shopify team member supporting a partner, escalate via <strong>#help-accounts-and-access</strong>.
+      </p>
+    </div>
+
+    <!-- Section 5: FAQ -->
+    <div class="section">
+      <div class="section-title">Quick Reference</div>
+      <h2>Common Situations</h2>
+      <table class="faq-table">
+        <thead>
+          <tr>
+            <th>Situation</th>
+            <th>What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Transfer link expired</td>
+            <td>Re-send the invitation from the Dev Dashboard Client transfer tab</td>
+          </tr>
+          <tr>
+            <td>Client email is already in your Partner org</td>
+            <td>Cancel the transfer, then re-invite using an email address that's external to your org</td>
+          </tr>
+          <tr>
+            <td>Store shows "Shopify Plus Development (Affiliate)" + Frozen</td>
+            <td>Follow the frozen store recovery steps above</td>
+          </tr>
+          <tr>
+            <td>Client can't log in during acceptance</td>
+            <td>Confirm they're using the exact email the invitation was sent to. Have them try incognito mode and clear cookies.</td>
+          </tr>
+          <tr>
+            <td>Plus is not appearing as a plan option</td>
+            <td>Expected. Have the client select Core or Advanced, then coordinate the Plus flip with the AE / deal desk.</td>
+          </tr>
+          <tr>
+            <td>Transfer button is greyed out</td>
+            <td>Financial products are likely still active. Go to Settings → Payments → Manage → Remove Shopify Payments (and deactivate Balance / Capital if enabled). The button unlocks once all financial products are off.</td>
+          </tr>
+          <tr>
+            <td>Transfer shows as "Pending" after the client activated their account</td>
+            <td>Check Partner Dashboard → Sales → Referrals. The store should appear there. If it's not visible after 10 minutes, open a support ticket — the transfer event may not have propagated.</td>
+          </tr>
+          <tr>
+            <td>Client accepted the invite but the store isn't in their Shopify admin</td>
+            <td>Have the client log in to <a href="https://accounts.shopify.com" target="_blank">accounts.shopify.com</a> and check all stores associated with their account. The store may have landed under a different account if they logged in with a different email than the one the invite was sent to.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 6: Where stores appear -->
+    <div class="section">
+      <div class="section-title">After Transfer</div>
+      <h2>Where the Store Appears</h2>
+      <ul style="font-size:14px; color:#374151; padding-left:20px; display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+        <li><strong>Dev Dashboard → Stores → Client transfer tab:</strong> The store disappears from this list once transferred. This is expected — it's no longer a development store in your org.</li>
+        <li><strong>Partner Dashboard → Sales → Referrals:</strong> The store appears here as a referral. Revenue share and commissions are <strong>not affected</strong> by the transfer.</li>
+        <li><strong>Your collaborator access:</strong> Not automatic — you need to request it from the merchant after transfer (see Step 8 above).</li>
+      </ul>
+    </div>
+
+    <!-- Section 7: Client email template -->
+    <div class="section">
+      <div class="section-title">Enablement</div>
+      <h2>Client Pre-Transfer Email</h2>
+      <p style="font-size:14px; color:#4a4a4a; margin-bottom:16px;">Send this to your client before initiating the transfer. The most common freeze happens because clients don't know they need to complete Pick-a-Plan in the same session.</p>
+      <div class="ticket-box">
+        <div class="ticket-label">Copy-paste template</div>
+        <div class="ticket-text" id="email-template-text" style="font-style:normal;">
+          <p style="margin-bottom:10px;">Hi [Client name],</p>
+          <p style="margin-bottom:10px;">We're ready to transfer your Shopify store to your account. Before we do, a quick heads-up on what to expect so the process goes smoothly:</p>
+          <p style="margin-bottom:6px;"><strong>You'll receive an email from Shopify</strong> with a link to accept the store. When you click it, Shopify will ask you to log in (or create an account) and then <strong>immediately select a plan</strong>.</p>
+          <p style="margin-bottom:10px;"><strong>Important:</strong> Please complete this in one go — if you close the tab or navigate away before selecting a plan, the store can end up in a frozen state and we'll need to open a support ticket to recover it.</p>
+          <p style="margin-bottom:10px;">A couple of things to keep in mind:<br>
+          — <strong>Do not select Shopify Plus</strong> from the plan picker — it won't appear as an option (that's expected). Pick the plan we discussed [or: "Advanced" / "Core"] and we'll coordinate the upgrade separately.<br>
+          — The invitation link expires after 7 days, so please complete it when you receive it.</p>
+          <p style="margin-bottom:10px;">Let me know if you have any questions before we kick this off.</p>
+          <p>[Your name]</p>
+        </div>
+        <button class="copy-btn" onclick="copyEmailTemplate(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy email text
+        </button>
+        <span class="copy-msg" id="copy-email-msg">✓ Copied!</span>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>Official reference: <a href="https://shopify.dev/docs/apps/build/dev-dashboard/stores/client-transfer-stores" target="_blank">Client transfer stores — Shopify Dev</a></span>
+    <span>For Shopify Partners · Updated June 2026</span>
+  </footer>
+
+  <script>
+    function copyTicket(btn) {
+      const text = `"A development store was transferred to a client, but no plan was selected during acceptance. The store is now in a Frozen state. Please unfreeze the store and add a trial so it can be moved to [intended plan]. Store ID: [X]. Client email: [Y]."`;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.textContent = '✓ Copied!';
+        const msg = document.getElementById('copy-msg');
+        msg.classList.add('show');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy ticket text`;
+          msg.classList.remove('show');
+        }, 2500);
+      });
+    }
+
+    function copyEmailTemplate(btn) {
+      const text = `Hi [Client name],
+
+We're ready to transfer your Shopify store to your account. Before we do, a quick heads-up on what to expect so the process goes smoothly:
+
+You'll receive an email from Shopify with a link to accept the store. When you click it, Shopify will ask you to log in (or create an account) and then immediately select a plan.
+
+Important: Please complete this in one go — if you close the tab or navigate away before selecting a plan, the store can end up in a frozen state and we'll need to open a support ticket to recover it.
+
+A couple of things to keep in mind:
+— Do not select Shopify Plus from the plan picker — it won't appear as an option (that's expected). Pick the plan we discussed and we'll coordinate the upgrade separately.
+— The invitation link expires after 7 days, so please complete it when you receive it.
+
+Let me know if you have any questions before we kick this off.
+
+[Your name]`;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.textContent = '✓ Copied!';
+        const msg = document.getElementById('copy-email-msg');
+        msg.classList.add('show');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy email text`;
+          msg.classList.remove('show');
+        }, 2500);
+      });
+    }
+  </script>
+
+</body>
+</html>
